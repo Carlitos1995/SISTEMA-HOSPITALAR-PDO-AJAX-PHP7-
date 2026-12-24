@@ -1,0 +1,325 @@
+<div class="row botao-novo">
+	<!--Botão da Modal-->
+	<div class="col-md-12">
+		<button data-toggle="modal" data-target="#modal" type="button" class="btn btn-secondary">Novo Utilizador</button>
+	</div>
+</div>
+
+<div class="row mt-4">
+	<div class="col-md-6 col-sm-12">
+		<div class="float-left">
+			
+			<label class="registro" for="exampleFormControlSelect1">Registros</label>
+			<select class="form-control-sm" id="exampleFormControlSelect1">
+				<option>10</option>
+				<option>25</option>
+				<option>50</option>
+
+			</select>
+			
+		</div>
+	</div>
+	
+
+	<div class="col-md-6 col-sm-12">
+
+		<div class="float-right mr-4">
+			<form class="form-inline my-2 my-lg-0">
+				<input class="form-control form-control-sm mr-sm-2" type="search" placeholder="Buscar nome" aria-label="Search" name="txtbuscar">
+				<button class="btn btn-outline-secondary btn-sm my-2 my-sm-0" type="submit" name="<?php echo $item4; ?>"><i class="fas fa-search"></i></button>
+			</form>
+		</div>
+		
+	</div>
+
+	
+</div>
+
+
+<table class="table table-sm mt-3">
+	<thead class="thead-light">
+		<tr>
+			<th scope="col">Nome</th>
+			<th scope="col">Utilizador</th>
+			<th scope="col">Senha</th>
+			<th scope="col">Nível</th>
+			<th scope="col">Ações</th>
+		</tr>
+	</thead>
+	<tbody>
+
+		<?php 
+
+		
+
+		if(isset($_GET[$item4]) and $_GET['txtbuscar'] != ''){
+			$nome_buscar = '%'.$_GET['txtbuscar'].'%';
+			$res = $pdo->prepare("SELECT *from utilizadores where nome LIKE :nome order by nome asc  ");
+			$res->bindValue(":nome", $nome_buscar);
+			$res->execute();
+		}else{
+			$res = $pdo->query("SELECT *from utilizadores order by nome asc  ");
+		}
+
+		
+
+		$dados = $res->fetchAll(PDO::FETCH_ASSOC);
+
+		for ($i=0; $i < count($dados); $i++) { 
+			foreach ($dados[$i] as $key => $value) {
+				
+			}
+			//echo $dados[$i]['nome']. "<br><br>";
+			$id = $dados[$i]['id'];
+			$nome = $dados[$i]['nome'];
+			$utilizador = $dados[$i]['utilizador'];
+			$senha = $dados[$i]['senha'];
+			$senha_original = $dados[$i]['senha_original'];
+			$nivel = $dados[$i]['nivel'];
+			
+
+		
+		$linhas = count($dados);
+
+
+		?>
+
+
+		<tr>
+
+			<td><?php echo $nome; ?></td>
+			<td><?php echo $utilizador; ?></td>
+			<td><?php echo $senha_original; ?></td>
+			<td><?php echo $nivel; ?></td>
+			<td>
+				<a href="index.php?acao=utilizadores&funcao=editar&id=<?php echo $id; ?>"><i class="fas fa-edit text-info"></i></a>
+				<a href="index.php?acao=utilizadores&funcao=excluir&id=<?php echo $id; ?>"><i class="far fa-trash-alt text-danger"></i></a>
+			</td>
+		</tr>
+		<?php } ?>
+
+	</tbody>
+
+
+</table>
+
+
+
+
+
+
+<!-- Modal -->
+<div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<!--Título da Modal-->
+				<h5 class="modal-title" id="exampleModalLabel">Cadastro de Utilizadores</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<!--Corpo da Modal-->
+			<div class="modal-body">
+
+
+				<form method="post">
+
+					<div class="form-group">
+						<label for="exampleFormControlInput1">Nome</label>
+						<input type="text" class="form-control" id="" placeholder="Insira o Nome" name="nome">
+					</div>
+					
+
+					<div class="form-group">
+						<label for="exampleFormControlInput1">Email</label>
+						<input type="email" class="form-control" id="" name="utilizador" placeholder="Insira o Email">
+					</div>
+					
+					<div class="form-group">
+						<label for="exampleFormControlInput1">Senha</label>
+						<input type="text" class="form-control" id="" placeholder="Insira a senha" name="senha">
+					</div>
+
+				</div>
+				<!--Rodapé da Modal-->
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+
+					<button type="submit" name="btn-salvar" class="btn btn-primary">Salvar</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+ <!--CÓDIGO DO BOTÃO SALVAR -->
+ <?php 
+ if (isset($_POST['btn-salvar'])) {
+ 	$nome = $_POST['nome'];
+ 	$utilizador = $_POST['utilizador'];
+ 	$senha = $_POST['senha'];
+ 	$senha_cript = md5($senha); 
+
+	//VERIFICAR SE O UTILIZADOR JÁ ESTÁ CADASTRADO
+
+ 	$res_consulta = $pdo->query("select * from utilizadores where utilizador = '$utilizador'");
+ 	$dados_c = $res_consulta->fetchAll(PDO::FETCH_ASSOC);
+ 	$linhas = count($dados_c);
+ 	if ($linhas == 0) {
+ 		$res = $pdo->prepare("INSERT into utilizadores (nome, utilizador, senha, senha_original, nivel) values (:nome, :utilizador, :senha, :senha_original, :nivel) ");
+
+ 		$res->bindValue(":nome",$nome);
+ 		$res->bindValue(":utilizador",$utilizador);
+ 		$res->bindValue(":senha",$senha_cript);
+ 		$res->bindValue(":senha_original",$senha);
+ 		$res->bindValue(":nivel",'admin');
+
+ 		$res->execute();
+
+ 		echo "<script language='javascript'> window.alert('Registro Inserido!');</script>";
+ 		echo "<script language='javascript'> window.location='index.php?acao=$item4';</script>";
+
+ 	}else{
+ 		echo "<script language='javascript'> window.alert('Este Utilizador já está Cadastro!');</script>";
+ 	}
+
+
+ }
+
+ ?>
+
+
+ <!--CÓDIGO DO BOTÃO EDITAR -->
+ <?php 
+ if (@($_GET['funcao']) == 'editar') {
+ 	$id_utilizador = $_GET['id'];
+
+	//BUSCAR DADOS DO REGISTRO A SER EDITADO
+
+ 	$res = $pdo->query("select * from utilizadores where id = '$id_utilizador'");
+ 	$dados = $res->fetchAll(PDO::FETCH_ASSOC);
+ 	$nome_utilizador = $dados[0]['nome'];
+ 	$email_utilizador = $dados[0]['utilizador'];
+ 	$senha_utilizador = $dados[0]['senha_original'];
+ 	$email_utilizador_rec = $dados[0]['utilizador'];
+
+ ?>	
+
+
+ <!-- Modal -->
+ <div class="modal fade" id="modalEditar" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+
+ 	<div class="modal-dialog" role="document">
+ 		<div class="modal-content">
+ 			<div class="modal-header">
+ 				<!--Título da Modal-->
+ 				<h5 class="modal-title" id="exampleModalLabel">Cadastro de Utilizadores</h5>
+ 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+ 					<span aria-hidden="true">&times;</span>
+ 				</button>
+ 			</div>
+ 			<!--Corpo da Modal-->
+ 			<div class="modal-body">
+
+
+ 				<form method="post">
+
+ 					<div class="form-group">
+ 						<label for="exampleFormControlInput1">Nome</label>
+ 						<input type="text" class="form-control" id="" placeholder="Insira o Nome" name="nome" value="<?php echo $nome_utilizador; ?>">
+ 					</div>
+
+
+ 					<div class="form-group">
+ 						<label for="exampleFormControlInput1">Email</label>
+ 						<input type="email" class="form-control" id="" name="utilizador" placeholder="Insira o Email" value="<?php echo $email_utilizador; ?>">
+ 					</div>
+
+ 					<div class="form-group">
+ 						<label for="exampleFormControlInput1">Senha</label>
+ 						<input type="text" class="form-control" id="" placeholder="Insira a senha" name="senha" value="<?php echo $senha_utilizador; ?>">
+ 					</div>
+
+ 				</div>
+ 				<!--Rodapé da Modal-->
+ 				<div class="modal-footer">
+ 					<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+
+ 					<button type="submit" name="btn-editar" class="btn btn-primary">Salvar</button>
+ 				</form>
+ 			</div>
+ 		</div>
+ 	</div>
+ </div>
+
+
+ <?php 
+ if (isset($_POST['btn-editar'])) {
+ 	$nome = $_POST['nome'];
+ 	$utilizador = $_POST['utilizador'];
+ 	$senha = $_POST['senha'];
+ 	$senha_cript = md5($senha); 
+
+	//VERIFICAR SE O UTILIZADOR JÁ ESTÁ CADASTRADO SOMENTE SE FOR TROCADO O UTILIZADOR
+ 	if ($email_utilizador_rec != $utilizador) {
+ 		$res_consulta = $pdo->query("select * from utilizadores where utilizador = '$utilizador'");
+ 		$dados_c = $res_consulta->fetchAll(PDO::FETCH_ASSOC);
+ 		$linhas = count($dados_c);
+ 		if ($linhas != 0) {
+
+ 			echo "<script language='javascript'> window.alert('Este Utilizador já está Cadastro!');</script>";
+ 			exit();
+ 		}
+ 	}
+
+ 	$res = $pdo->prepare("UPDATE utilizadores set nome = :nome, utilizador = :utilizador, senha = :senha_cript, senha_original = :senha where id = :id");
+
+ 	$res->bindValue(":nome",$nome);
+ 	$res->bindValue(":utilizador",$utilizador);
+ 	$res->bindValue(":senha",$senha);
+ 	$res->bindValue(":senha_cript",$senha_cript);
+ 	$res->bindValue(":id",$id_utilizador);
+
+ 	$res->execute();
+
+ 	echo "<script language='javascript'> window.alert('Registro Actualizado!');</script>";
+ 	echo "<script language='javascript'> window.location='index.php?acao=$item4';</script>";
+
+
+
+
+ }
+
+ ?>
+
+
+ <?php }  ?>
+
+
+
+ <!--CÓDIGO DO BOTÃO EXCLUIR -->
+ <?php 
+ if (@($_GET['funcao']) == 'excluir') {
+ 	$id_utilizador = $_GET['id'];
+ 	$res = $pdo->query("DELETE from utilizadores where id = '$id_utilizador'");
+
+ 	echo "<script language='javascript'> window.alert('Registro Excluído!');</script>";
+ 	echo "<script language='javascript'> window.location='index.php?acao=$item4';</script>";
+
+ }
+ ?>
+
+
+
+ <!--SCRIPT PARA CHAMAR A MODAL EDITAR -->
+<script>$("#modalEditar").modal("show");</script>
+
+
+ <!--MASCARAS -->
+
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.11/jquery.mask.min.js"></script>
+
+<script src="../js/mascaras.js"></script>
